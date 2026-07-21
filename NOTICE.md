@@ -8,6 +8,8 @@ original license where included. All credit to the original authors.
 | `plugins/everything-claude-code/` | https://github.com/affaan-m/everything-claude-code | Affaan M — see `plugins/everything-claude-code/LICENSE` |
 | `plugins/superpowers/` | https://github.com/obra/superpowers | Jesse Vincent (obra) — see plugin manifest |
 | `skills/pptx/` | https://github.com/anthropics/skills | Anthropic — see `skills/pptx/LICENSE.txt` |
+| `skills/mcp-builder/` | https://github.com/anthropics/skills | Anthropic (Apache-2.0) — see `skills/mcp-builder/LICENSE.txt` |
+| `skills/web-artifacts-builder/` | https://github.com/anthropics/skills | Anthropic (Apache-2.0) — see `skills/web-artifacts-builder/LICENSE.txt` |
 
 `skills/rich-html-reports/` and `doctrine/hoai/` are my own content.
 
