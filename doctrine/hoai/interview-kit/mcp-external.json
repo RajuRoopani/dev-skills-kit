@@ -1,0 +1,19 @@
+{
+  "$comment": "Lean MCP profile for an EXTERNAL interview repo. Use with --strict-mcp-config so ONLY these load (no internal Microsoft servers, less noise/latency). Usage: claude --strict-mcp-config --mcp-config ~/interview-kit/mcp-external.json",
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest", "--browser", "chrome"]
+    },
+    "context7": {
+      "$comment": "Up-to-date library/framework docs on demand.",
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"]
+    },
+    "fetch": {
+      "$comment": "Fetch and read web pages / docs.",
+      "command": "uvx",
+      "args": ["mcp-server-fetch"]
+    }
+  }
+}

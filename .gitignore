@@ -1,0 +1,16 @@
+# OS / editor cruft
+.DS_Store
+*.swp
+Thumbs.db
+
+# Never commit secrets or machine state
+.env
+*.pem
+*.key
+**/mcp-oauth-config/**
+*.bak.*
+
+# Node / build artifacts (in case a plugin installer runs here)
+node_modules/
+dist/
+build/
