@@ -19,6 +19,42 @@ To build powerful frontend claude.ai artifacts, follow these steps:
 
 VERY IMPORTANT: To avoid what is often referred to as "AI slop", avoid using excessive centered layouts, purple gradients, uniform rounded corners, and Inter font.
 
+## Slide-Deck Mode (DEFAULT for presentations / reports / narratives)
+
+When the artifact tells a **linear story** — a pitch, a project write-up, an interview
+deliverable, a report someone will *present* or *walk through* — **default to a slide
+deck**, not a long scrolling page. A deck reads like something built to be presented and
+lets the author drive the room one idea at a time.
+
+**Use slide-deck mode when** the request sounds like: "deck", "slides", "presentation",
+"walk through", "present to the team", "report on X", "pitch", "readout", or any
+sequential narrative. **Keep a single scrolling/app layout** for tools, dashboards,
+trackers, and data explorers — anything the user navigates non-linearly.
+
+Start from the ready-made, self-contained scaffold:
+
+```
+templates/slide-deck.html
+```
+
+It is zero-dependency vanilla HTML/CSS/JS (no build step) and already includes:
+- One full-screen `.slide` at a time with crossfade transitions
+- Keyboard nav (`←/→`, Space, PageUp/Down, Home/End), Prev/Next buttons, clickable
+  progress dots, an `n / N` counter, a top progress bar, and a current-slide label
+- The **mandatory Clawpilot theme** (light + dark, `?scoutTheme=` override) and a toggle
+- Reusable in-slide pieces: cards, stat callouts, a `callout` band, and a click-to-expand
+  syntax-highlighted code panel — interactive widgets live *inside* a slide
+
+**To author a deck:** copy the template, duplicate a `<section class="slide">` per slide,
+put content in its `<div class="slide-inner">` (left-aligned, one idea per slide), and add
+a matching label to the `titles` array in the deck-nav script. Keep the first slide as the
+title/hero. Prefer a single self-contained `.html` file — do **not** run the React/Vite
+init/bundle scripts for a deck.
+
+**QA (required):** open the file with Playwright/Puppeteer, walk every slide in **both**
+themes, and confirm no JS errors, no overflow/clipping, and that every interactive widget
+works. Assume there are problems and hunt for them before declaring done.
+
 ## Quick Start
 
 ### Step 1: Initialize Project

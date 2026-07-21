@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  SLIDE-DECK TEMPLATE  ·  self-contained, Clawpilot-themed, zero dependencies
+  ============================================================================
+  This is the DEFAULT layout for presentation / report / narrative artifacts.
+  It renders ONE full-screen slide at a time with:
+    · keyboard nav  (←/→ · Space · PageUp/Down · Home/End)
+    · Prev / Next buttons + clickable progress dots + "n / N" counter
+    · a top progress bar and a current-slide label
+    · a light/dark theme toggle (Clawpilot variables, ?scoutTheme= override)
+    · crossfade transitions; each slide scrolls internally if it overflows
+
+  HOW TO USE
+    1. Duplicate a <section class="slide"> block per slide.
+    2. Put slide content inside its <div class="slide-inner"> (left-aligned).
+    3. Add a matching label to the `titles` array in the deck-nav script.
+    4. Keep the first slide as the title/hero. Keep everything else as content.
+  Interactive widgets (expandable code, clickable cards, animated steppers)
+  live happily INSIDE a slide — see the "reusable pieces" comments below.
+  ============================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Deck Title — Subtitle</title>
+
+<!-- 1) THEME DETECTION — must run FIRST, before any other JS -->
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+
+<style>
+/* 2) CLAWPILOT THEME VARIABLES — copy exactly; never hardcode colors ------ */
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+}
+
+/* 3) BASE ---------------------------------------------------------------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: auto; }
+body {
+  font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--cp-bg); color: var(--cp-text); line-height: 1.6; font-size: 16px;
+  overflow: hidden; height: 100vh;
+}
+code, pre, .mono { font-family: Consolas, "Courier New", Courier, monospace; }
+.kicker { font-family: Consolas, monospace; font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: var(--cp-accent); font-weight: 700; }
+h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 700; margin: 0.35rem 0 0.6rem; letter-spacing: -0.3px; }
+h3 { font-size: 1.12rem; font-weight: 700; margin: 1.4rem 0 0.6rem; }
+p.lead { font-size: 1.06rem; color: var(--cp-text-muted); max-width: 70ch; }
+p { max-width: 74ch; }
+.muted { color: var(--cp-text-muted); }
+
+/* 4) DECK LAYOUT --------------------------------------------------------- */
+.deck { position: fixed; inset: 0; }
+.slide {
+  position: absolute; inset: 0; overflow-y: auto; display: flex;
+  padding: clamp(1.5rem, 4.5vh, 3rem) clamp(1.4rem, 6vw, 5rem) 5rem;
+  opacity: 0; visibility: hidden; transform: translateY(16px);
+  transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s;
+}
+.slide.active { opacity: 1; visibility: visible; transform: none;
+  transition: opacity .35s ease, transform .35s ease; }
+.slide-inner { width: 100%; max-width: 1060px; margin: auto; }  /* margin:auto centers when short, scrolls when tall */
+.slide::-webkit-scrollbar { width: 8px; }
+.slide::-webkit-scrollbar-thumb { background: var(--cp-border); border-radius: 4px; }
+
+/* title slide ----------------------------------------------------------- */
+.slide.title .slide-inner { max-width: 920px; }
+.hero {
+  background: linear-gradient(135deg, var(--cp-accent) 0%, var(--cp-accent-hover) 100%);
+  color: #fff; border-radius: 16px; padding: clamp(2.2rem,5vw,3.4rem) clamp(2rem,5vw,3.2rem);
+  box-shadow: 0 0 2px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+}
+.hero .tag { font-family: Consolas, monospace; font-size: 0.75rem; letter-spacing: 2px; opacity: 0.9; }
+.hero h2 { color: #fff; font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0.6rem 0; }
+.hero p { color: rgba(255,255,255,0.92); max-width: 60ch; font-size: 1.05rem; }
+.hero .pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.3rem; }
+.hero .pills span { background: rgba(255,255,255,0.16); padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+.credit { margin-top: 1.3rem; font-family: Consolas, monospace; font-size: 0.8rem; color: var(--cp-text-muted); letter-spacing: 0.3px; }
+.credit kbd { background: var(--cp-accent-soft); color: var(--cp-accent); border: 1px solid var(--cp-border); border-radius: 5px; padding: 0.05rem 0.4rem; font-size: 0.78rem; }
+
+/* 5) REUSABLE PIECES (optional — delete what you don't use) -------------- */
+.grid { display: grid; gap: 1rem; }
+.g2 { grid-template-columns: repeat(2, 1fr); }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+.card { background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; padding: 1.25rem 1.35rem; box-shadow: 0 0 2px rgba(0,0,0,0.10), 0 1px 2px rgba(0,0,0,0.12); }
+.card.hl { border-left: 4px solid var(--cp-accent); }
+.card h4 { font-size: 1rem; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem; }
+.card p { font-size: 0.9rem; color: var(--cp-text-muted); }
+.stat { text-align: center; }
+.stat .num { font-size: 2.6rem; font-weight: 800; color: var(--cp-accent); line-height: 1; }
+.stat .lbl { font-size: 0.82rem; color: var(--cp-text-muted); margin-top: 0.4rem; }
+.callout { background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); border-radius: 12px; padding: 1rem 1.2rem; margin-top: 1rem; font-size: 0.92rem; }
+/* collapsible, syntax-highlightable code panel (click the bar to expand) */
+.codewrap { border: 1px solid var(--cp-border); border-radius: 12px; overflow: hidden; margin: 0.8rem 0; background: var(--cp-bg-elevated); }
+.codebar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.9rem; background: var(--cp-surface-soft); border-bottom: 1px solid var(--cp-border); font-family: Consolas, monospace; font-size: 0.76rem; color: var(--cp-text-muted); cursor: pointer; }
+.codebar .fname { color: var(--cp-accent); font-weight: 700; }
+.codebar .chev { transition: transform 0.2s; }
+.codewrap.collapsed .chev { transform: rotate(-90deg); }
+.codewrap.collapsed pre { display: none; }
+pre { padding: 1rem 1.1rem; overflow-x: auto; font-size: 0.8rem; line-height: 1.55; color: var(--cp-text); }
+pre .k { color: var(--cp-accent); } pre .s { color: var(--cp-success); } pre .c { color: var(--cp-text-soft); font-style: italic; } pre .f { color: var(--cp-link); } pre .n { color: var(--cp-warning); }
+
+/* 6) NAV CHROME: progress bar + bottom control bar ---------------------- */
+.progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--cp-accent); z-index: 40; transition: width .4s ease; }
+.deckbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem clamp(1rem, 4vw, 2.4rem); background: var(--cp-bg-elevated); border-top: 1px solid var(--cp-border); }
+.navbtn { font-family: inherit; font-size: 0.85rem; font-weight: 600; padding: 0.45rem 0.95rem; border-radius: 0.6rem; border: 1px solid var(--cp-border); background: var(--cp-surface); color: var(--cp-text); cursor: pointer; transition: border-color .15s, color .15s; }
+.navbtn:hover { border-color: var(--cp-accent); color: var(--cp-accent); }
+.counter { font-family: Consolas, monospace; font-size: 0.8rem; color: var(--cp-text-muted); min-width: 3.4rem; }
+.slide-title { font-size: 0.82rem; color: var(--cp-text-muted); font-weight: 600; margin-left: auto; }
+.dots { display: flex; gap: 0.38rem; margin: 0 auto; }
+.dot2 { width: 9px; height: 9px; border-radius: 50%; border: none; padding: 0; cursor: pointer; background: var(--cp-border-strong); opacity: 0.55; transition: all .2s; }
+.dot2:hover { opacity: 1; }
+.dot2.on { background: var(--cp-accent); opacity: 1; width: 22px; border-radius: 5px; }
+.theme-toggle { padding: 0.42rem 0.7rem; border-radius: 0.6rem; border: 1px solid var(--cp-border); background: var(--cp-surface); color: var(--cp-text); cursor: pointer; font-size: 0.78rem; font-family: inherit; }
+.theme-toggle:hover { border-color: var(--cp-accent); color: var(--cp-accent); }
+
+@media (max-width: 760px) { .slide-title, .dots { display: none; } .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+</style>
+</head>
+
+<body>
+<div class="progress" id="progress"></div>
+
+<div class="deck" id="deck">
+
+  <!-- ===================== SLIDE 1 · TITLE ===================== -->
+  <section class="slide title">
+    <div class="slide-inner">
+      <div class="hero">
+        <div class="tag">SECTION · CONTEXT LABEL</div>
+        <h2>Your deck's headline goes here</h2>
+        <p>A one-sentence subtitle that frames the whole story.</p>
+        <div class="pills"><span>🔹 Point one</span><span>🔹 Point two</span><span>🔹 Point three</span></div>
+      </div>
+      <p class="credit">Author · context &nbsp;·&nbsp; navigate with <kbd>&larr;</kbd> <kbd>&rarr;</kbd> or the bar below</p>
+    </div>
+  </section>
+
+  <!-- ===================== SLIDE 2 · CONTENT ===================== -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">Kicker / section</div>
+      <h2>A content slide with cards</h2>
+      <p class="lead">Left-aligned lead paragraph. Keep one idea per slide; let whitespace do the work.</p>
+      <div class="grid g3" style="margin-top:1.3rem">
+        <div class="card hl"><h4>🅰️ First</h4><p>Short supporting detail.</p></div>
+        <div class="card"><h4>🅱️ Second</h4><p>Short supporting detail.</p></div>
+        <div class="card"><h4>🆑 Third</h4><p>Short supporting detail.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SLIDE 3 · CONTENT + CODE ===================== -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">Deep dive</div>
+      <h2>A slide with an expandable code panel</h2>
+      <p class="lead">Click the bar to reveal code live during a talk — progressive disclosure keeps slides clean.</p>
+      <div class="codewrap collapsed" data-code>
+        <div class="codebar"><span><span class="fname">path/to/file.ts</span> · what this shows</span><span class="chev">▾</span></div>
+        <pre><span class="k">export function</span> <span class="f">example</span>() {
+  <span class="c">// syntax classes: .k keyword · .s string · .c comment · .f fn/type · .n number</span>
+  <span class="k">return</span> <span class="s">'hello'</span>;
+}</pre>
+      </div>
+      <div class="callout"><b>Takeaway:</b> summarize the one thing the audience should remember.</div>
+    </div>
+  </section>
+
+  <!-- Duplicate a <section class="slide"> block for each additional slide. -->
+
+</div>
+
+<!-- ===================== BOTTOM CONTROL BAR ===================== -->
+<div class="deckbar">
+  <button class="navbtn" id="prev">&lsaquo; Prev</button>
+  <span class="counter" id="counter">1 / 3</span>
+  <div class="dots" id="dots"></div>
+  <button class="theme-toggle" id="tt">◐ Theme</button>
+  <span class="slide-title" id="slideTitle"></span>
+  <button class="navbtn" id="next">Next &rsaquo;</button>
+</div>
+
+<script>
+// ---------- theme toggle ----------
+document.getElementById('tt').addEventListener('click', () => {
+  const el = document.documentElement;
+  el.setAttribute('data-theme', el.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+});
+
+// ---------- collapsible code panels ----------
+document.querySelectorAll('[data-code] .codebar').forEach(bar => {
+  bar.addEventListener('click', () => bar.parentElement.classList.toggle('collapsed'));
+});
+
+// ---------- slide-deck navigation ----------
+// Add one label per slide, in order. Shown in the bottom bar + dot tooltips.
+const titles = ['Title', 'Cards', 'Code'];
+
+const slides = [...document.querySelectorAll('.slide')];
+const counter = document.getElementById('counter');
+const progress = document.getElementById('progress');
+const slideTitle = document.getElementById('slideTitle');
+const dotsWrap = document.getElementById('dots');
+slides.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.className = 'dot2'; b.title = titles[i] || ('Slide ' + (i + 1));
+  b.addEventListener('click', () => go(i));
+  dotsWrap.appendChild(b);
+});
+const dots = [...dotsWrap.children];
+let idx = 0;
+function go(n) {
+  idx = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+  dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+  counter.textContent = (idx + 1) + ' / ' + slides.length;
+  progress.style.width = ((idx + 1) / slides.length * 100) + '%';
+  slideTitle.textContent = titles[idx] || '';
+  slides[idx].scrollTop = 0;
+}
+const next = () => go(idx + 1);
+const prev = () => go(idx - 1);
+document.getElementById('next').addEventListener('click', next);
+document.getElementById('prev').addEventListener('click', prev);
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (e.key === ' ' && tag === 'button') return;   // let in-slide buttons handle Space
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') { e.preventDefault(); go(0); }
+  else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+});
+go(0);
+</script>
+</body>
+</html>
