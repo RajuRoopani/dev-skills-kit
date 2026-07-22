@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TITLE — Technical Deck</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #1c2128;
+  --border: #30363d;
+  --accent: #388bfd;
+  --accent2: #3fb950;
+  --accent3: #f78166;
+  --accent4: #d2a8ff;
+  --accent5: #ffa657;
+  --accent6: #39d9d9;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --text-dim: #484f58;
+  --radius: 8px;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --sig: #3fb950;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+
+#deck { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 60px 80px;
+  opacity: 0;
+  transform: translateX(60px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+  overflow: hidden;
+}
+.slide.active { opacity: 1; transform: translateX(0); pointer-events: all; }
+.slide.exit-left { opacity: 0; transform: translateX(-60px); }
+
+#progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--sig); transition: width 0.3s ease; z-index: 100; }
+#counter { position: fixed; bottom: 24px; right: 32px; font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); z-index: 100; }
+#hint { position: fixed; bottom: 22px; left: 32px; font-size: 11px; color: var(--text-dim); font-family: var(--font-mono); z-index: 100; }
+kbd { background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: 11px; }
+
+#nav { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; z-index: 100; }
+#nav button { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); padding: 8px 20px; border-radius: var(--radius); cursor: pointer; font-size: 13px; transition: all 0.2s; }
+#nav button:hover:not(:disabled) { border-color: var(--sig); color: var(--text); }
+#nav button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* ── TITLE SLIDE ── */
+.slide-title { justify-content: center; align-items: flex-start; background: linear-gradient(135deg, #0a1a12 0%, #0d1117 55%, #111a10 100%); }
+.slide-title .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--sig); margin-bottom: 20px; }
+.slide-title h1 { font-size: 58px; font-weight: 800; line-height: 1.1; margin-bottom: 24px; }
+.slide-title h1 span { color: var(--sig); }
+.slide-title .subtitle { font-size: 18px; max-width: 620px; line-height: 1.6; margin-bottom: 40px; color: var(--text-muted); }
+.slide-title .meta-row { display: flex; gap: 32px; font-size: 13px; color: var(--text-dim); }
+.slide-title .meta-row span { color: var(--text-muted); }
+
+/* ── STANDARD SLIDE ── */
+.slide-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--sig); margin-bottom: 10px; }
+.slide h2 { font-size: 34px; font-weight: 700; margin-bottom: 28px; line-height: 1.2; }
+.slide h2 span { color: var(--sig); }
+
+/* ── GRIDS ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; flex: 1; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; flex: 1; }
+
+/* ── CARD ── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; }
+.card h3 { font-size: 14px; font-weight: 600; margin-bottom: 10px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.card h3 .icon { font-size: 16px; }
+.card p, .card li { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+.card ul { padding-left: 18px; }
+.card li { margin-bottom: 5px; }
+.card.ab  { border-left: 3px solid var(--sig); }
+.card.ab-g { border-left: 3px solid var(--accent2); }
+.card.ab-o { border-left: 3px solid var(--accent5); }
+.card.ab-r { border-left: 3px solid var(--accent3); }
+.card.ab-p { border-left: 3px solid var(--accent4); }
+.card.ab-t { border-left: 3px solid var(--accent6); }
+.card.ab-b { border-left: 3px solid var(--accent); }
+
+/* ── CODE ── */
+pre { background: #010409; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.7; overflow-x: auto; color: #c9d1d9; }
+pre .kw { color: #ff7b72; }
+pre .fn { color: #d2a8ff; }
+pre .str { color: #a5d6ff; }
+pre .cm { color: #484f58; font-style: italic; }
+pre .num { color: #79c0ff; }
+pre .prop { color: #79c0ff; }
+code { font-family: var(--font-mono); font-size: 12px; background: rgba(110,118,129,0.2); padding: 2px 6px; border-radius: 4px; }
+
+/* ── PILLS ── */
+.pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-family: var(--font-mono); font-weight: 600; }
+.pill-g { background: rgba(63,185,80,0.15); color: var(--accent2); border: 1px solid rgba(63,185,80,0.3); }
+.pill-o { background: rgba(255,166,87,0.15); color: var(--accent5); border: 1px solid rgba(255,166,87,0.3); }
+.pill-r { background: rgba(247,129,102,0.15); color: var(--accent3); border: 1px solid rgba(247,129,102,0.3); }
+.pill-p { background: rgba(210,168,255,0.15); color: var(--accent4); border: 1px solid rgba(210,168,255,0.3); }
+.pill-t { background: rgba(57,217,217,0.15); color: var(--accent6); border: 1px solid rgba(57,217,217,0.3); }
+.pill-b { background: rgba(56,139,253,0.15); color: var(--accent); border: 1px solid rgba(56,139,253,0.3); }
+
+/* ── STAT ROW ── */
+.stat-row { display: flex; gap: 14px; margin-bottom: 20px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; text-align: center; flex: 1; }
+.stat .val { font-size: 26px; font-weight: 700; font-family: var(--font-mono); color: var(--sig); line-height: 1; margin-bottom: 4px; }
+.stat .lbl { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; line-height: 1.4; }
+
+/* ── FLOW ── */
+.flow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.flow-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; font-size: 12px; font-family: var(--font-mono); }
+.flow-box.g { border-color: rgba(63,185,80,0.5); color: #3fb950; background: rgba(63,185,80,0.06); }
+.flow-box.o { border-color: rgba(255,166,87,0.5); color: #ffa657; background: rgba(255,166,87,0.06); }
+.flow-box.r { border-color: rgba(247,129,102,0.5); color: #f78166; background: rgba(247,129,102,0.06); }
+.flow-box.t { border-color: rgba(57,217,217,0.5); color: #39d9d9; background: rgba(57,217,217,0.06); }
+.flow-arrow { color: var(--text-dim); font-size: 16px; }
+
+/* ── CALLOUT ── */
+.callout { border-left: 3px solid var(--sig); background: rgba(63,185,80,0.05); border-radius: 0 var(--radius) var(--radius) 0; padding: 12px 16px; font-size: 13px; color: var(--text-muted); }
+.callout strong { color: var(--sig); display: block; margin-bottom: 4px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.7px; }
+.co { border-left-color: var(--accent5); background: rgba(255,166,87,0.05); }
+.co strong { color: var(--accent5); }
+.cr { border-left-color: var(--accent3); background: rgba(247,129,102,0.05); }
+.cr strong { color: var(--accent3); }
+.ct { border-left-color: var(--accent6); background: rgba(57,217,217,0.05); }
+.ct strong { color: var(--accent6); }
+.cp { border-left-color: var(--accent4); background: rgba(210,168,255,0.05); }
+.cp strong { color: var(--accent4); }
+
+/* ── TABLE ── */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: var(--surface2); padding: 10px 14px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); border-bottom: 1px solid var(--border); }
+td { padding: 10px 14px; border-bottom: 1px solid rgba(48,54,61,0.5); color: var(--text-muted); vertical-align: middle; }
+td:first-child { font-family: var(--font-mono); font-size: 12px; color: var(--sig); }
+tr:last-child td { border-bottom: none; }
+
+/* ── LAYER ── */
+.layer-stack { display: flex; flex-direction: column; gap: 8px; }
+.layer { border-radius: var(--radius); padding: 11px 16px; display: flex; align-items: center; gap: 14px; font-size: 13px; }
+.layer .layer-title { font-weight: 600; margin-bottom: 2px; }
+.layer .layer-sub { font-size: 11.5px; color: var(--text-dim); }
+
+/* ── TURN ROWS ── */
+.turn-row { display: flex; align-items: stretch; margin-bottom: 8px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+.turn-label { background: var(--surface2); padding: 9px 12px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-muted); width: 64px; flex-shrink: 0; display: flex; align-items: center; border-right: 1px solid var(--border); }
+.turn-blocks { display: flex; flex: 1; }
+.turn-block { padding: 9px 12px; font-size: 11.5px; display: flex; align-items: center; gap: 5px; }
+.turn-savings { margin-left: auto; padding: 9px 12px; font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--accent2); display: flex; align-items: center; border-left: 1px solid var(--border); background: rgba(63,185,80,0.04); white-space: nowrap; }
+
+/* ── COST BAR ── */
+.cost-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.cost-bar-label { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); width: 130px; flex-shrink: 0; }
+.cost-bar-track { flex: 1; background: var(--surface2); border-radius: 4px; height: 22px; overflow: hidden; }
+.cost-bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 700; font-family: var(--font-mono); white-space: nowrap; }
+.cost-bar-val { font-family: var(--font-mono); font-size: 12px; font-weight: 700; width: 48px; text-align: right; flex-shrink: 0; }
+
+/* ── OVERVIEW ── */
+#overview { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 200; overflow-y: auto; padding: 40px; }
+#overview.visible { display: block; }
+#overview h2 { font-size: 22px; margin-bottom: 24px; color: var(--sig); font-family: var(--font-mono); }
+#overview .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.ov-thumb { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; cursor: pointer; transition: all 0.2s; aspect-ratio: 16/10; display: flex; flex-direction: column; justify-content: flex-end; }
+.ov-thumb:hover { border-color: var(--sig); transform: translateY(-2px); }
+.ov-thumb.cur { border-color: var(--sig); background: rgba(63,185,80,0.08); }
+.ov-thumb .ov-num { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); margin-bottom: 4px; }
+.ov-thumb .ov-title { font-size: 12px; color: var(--text-muted); line-height: 1.3; }
+</style>
+</head>
+<body>
+<div id="progress-bar"></div>
+<div id="counter"></div>
+<div id="hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> navigate &nbsp;&middot;&nbsp; <kbd>O</kbd> overview</div>
+<div id="nav">
+  <button id="btn-prev">&larr; Prev</button>
+  <button id="btn-overview">Overview</button>
+  <button id="btn-next">Next &rarr;</button>
+</div>
+<div id="overview">
+  <h2>// Slide Overview</h2>
+  <div class="grid" id="ov-grid"></div>
+</div>
+
+<div id="deck">
+
+<!-- ═══ SLIDE 01 · TITLE ═══ -->
+<div class="slide slide-title active" data-title="Title">
+  <div class="eyebrow">Project · Deep Dive</div>
+  <h1>Headline Goes Here<br>with an <span>Accent Phrase</span></h1>
+  <p class="subtitle">One or two sentences framing the deck: what it covers, why it matters, and the punchline. Keep it under ~40 words.</p>
+  <div class="meta-row" style="flex-wrap:wrap;gap:16px 32px">
+    <div><span>Part 1</span> First theme — short scope note</div>
+    <div><span>Part 2</span> Second theme — short scope note</div>
+    <div><span>Part 3</span> Third theme — short scope note</div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 02 · CARD GRID (accent borders) ═══ -->
+<div class="slide" data-title="Card Grid">
+  <div class="slide-label">Overview</div>
+  <h2>Four Things That Make This <span>Notable</span></h2>
+  <div class="two-col" style="gap:14px">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card ab-t"><h3><span class="icon">🔗</span> 1. First point</h3><p>Explain the point in 2–3 lines. Use <code>inline code</code> and <strong>bold</strong> for the key term.</p></div>
+      <div class="card ab-p"><h3><span class="icon">💬</span> 2. Second point</h3><p>Each card carries a colored left border via <code>ab-*</code> (t/p/g/r/o/b).</p></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card ab-g"><h3><span class="icon">⚡</span> 3. Third point</h3><p>Keep body text terse; the deck is skimmed, not read.</p></div>
+      <div class="card ab-r"><h3><span class="icon">💥</span> 4. Fourth point</h3><p>End on the consequence or trade-off, not just the mechanism.</p></div>
+    </div>
+  </div>
+  <div class="stat-row" style="margin-top:14px;margin-bottom:0">
+    <div class="stat"><div class="val">10</div><div class="lbl">Metric One</div></div>
+    <div class="stat"><div class="val">∞</div><div class="lbl">Metric Two</div></div>
+    <div class="stat"><div class="val">3</div><div class="lbl">Metric Three</div></div>
+    <div class="stat"><div class="val">FIFO</div><div class="lbl">Metric Four</div></div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 03 · CODE + LAYER STACK ═══ -->
+<div class="slide" data-title="Code + Layers">
+  <div class="slide-label">Core Architecture</div>
+  <h2>The <span>while(true)</span> Loop</h2>
+  <div class="two-col">
+    <div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Lead sentence describing the code on the right. Reference files as <code>path/file.ts</code>.</p>
+<pre style="font-size:10.5px"><span class="cm">// file.ts — state</span>
+<span class="kw">type</span> <span class="type">State</span> = {
+  messages:  <span class="type">Message</span>[]
+  turnCount: <span class="type">number</span>   <span class="cm">// increments each iter</span>
+}
+<span class="kw">if</span> (toolUses.length > <span class="num">0</span>) {
+  needsFollowUp = <span class="kw">true</span> <span class="cm">// keeps the loop alive</span>
+}</pre>
+    </div>
+    <div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px">
+        <div style="font-size:10px;font-family:var(--font-mono);color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Iteration Flow</div>
+        <div class="layer-stack">
+          <div class="layer" style="background:rgba(56,139,253,0.06);border:1px solid rgba(56,139,253,0.2)"><div style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:#79c0ff;width:20px">1</div><div style="flex:1"><div class="layer-title">Step one</div><div class="layer-sub">What happens in this step.</div></div></div>
+          <div class="layer" style="background:rgba(255,166,87,0.06);border:1px solid rgba(255,166,87,0.2)"><div style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:#ffa657;width:20px">2</div><div style="flex:1"><div class="layer-title">Step two</div><div class="layer-sub">What happens in this step.</div></div></div>
+          <div class="layer" style="background:rgba(63,185,80,0.06);border:1px solid rgba(63,185,80,0.2)"><div style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:#3fb950;width:20px">3</div><div style="flex:1"><div class="layer-title">Step three</div><div class="layer-sub">What happens in this step.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 04 · TABLE + PILLS + FLOW + CALLOUT ═══ -->
+<div class="slide" data-title="Table + Flow">
+  <div class="slide-label">Comparison</div>
+  <h2>Component Vocabulary <span>Reference</span></h2>
+  <div class="two-col">
+    <div>
+      <div style="margin-bottom:14px">
+        <span class="pill pill-g">green</span> <span class="pill pill-o">orange</span> <span class="pill pill-r">red</span> <span class="pill pill-p">purple</span> <span class="pill pill-t">teal</span> <span class="pill pill-b">blue</span>
+      </div>
+      <table>
+        <thead><tr><th>Item</th><th>Value</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>alpha</td><td>fast</td><td>first-column is mono/green</td></tr>
+          <tr><td>beta</td><td>cheap</td><td>rows have subtle dividers</td></tr>
+          <tr><td>gamma</td><td>safe</td><td>keep tables ≤ 6 rows</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="flow">
+        <div class="flow-box g">input</div><span class="flow-arrow">→</span>
+        <div class="flow-box o">process</div><span class="flow-arrow">→</span>
+        <div class="flow-box t">output</div>
+      </div>
+      <div class="callout"><strong>Key takeaway</strong>Use a callout to highlight the one thing to remember. Variants: <code>.co .cr .ct .cp</code>.</div>
+      <div class="callout cr"><strong>Watch out</strong>Red callout for risks / gotchas.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 05 · CLOSING ═══ -->
+<div class="slide" data-title="Closing">
+  <div class="slide-label">Summary</div>
+  <h2>What I'd <span>Do Next</span></h2>
+  <div class="three-col">
+    <div class="card ab-g"><h3>Area one</h3><p>One concrete next step.</p></div>
+    <div class="card ab-b"><h3>Area two</h3><p>One concrete next step.</p></div>
+    <div class="card ab-p"><h3>Area three</h3><p>One concrete next step.</p></div>
+  </div>
+  <div class="callout" style="margin-top:20px"><strong>Bottom line</strong>Close with the single sentence you want them to repeat back to you.</div>
+</div>
+
+</div>
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+const total = slides.length;
+let current = 0;
+
+const bar = document.getElementById('progress-bar');
+const counter = document.getElementById('counter');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+const btnOv = document.getElementById('btn-overview');
+const ovPanel = document.getElementById('overview');
+const ovGrid = document.getElementById('ov-grid');
+
+slides.forEach((s, i) => {
+  const d = document.createElement('div');
+  d.className = 'ov-thumb' + (i === 0 ? ' cur' : '');
+  d.innerHTML = `<div class="ov-num">${String(i+1).padStart(2,'0')}</div><div class="ov-title">${s.dataset.title}</div>`;
+  d.addEventListener('click', () => { goTo(i); hideOverview(); });
+  ovGrid.appendChild(d);
+});
+
+function updateUI() {
+  counter.textContent = `${current + 1} / ${total}`;
+  bar.style.width = `${((current + 1) / total) * 100}%`;
+  btnPrev.disabled = current === 0;
+  btnNext.disabled = current === total - 1;
+  ovGrid.querySelectorAll('.ov-thumb').forEach((t, i) => {
+    t.classList.toggle('cur', i === current);
+  });
+}
+
+function goTo(n) {
+  if (n < 0 || n >= total) return;
+  slides[current].classList.remove('active');
+  slides[current].classList.add('exit-left');
+  setTimeout(() => slides[current].classList.remove('exit-left'), 400);
+  current = n;
+  slides[current].classList.add('active');
+  updateUI();
+}
+
+function goNext() { goTo(current + 1); }
+function goPrev() { goTo(current - 1); }
+
+btnNext.addEventListener('click', goNext);
+btnPrev.addEventListener('click', goPrev);
+
+function showOverview() { ovPanel.classList.add('visible'); }
+function hideOverview() { ovPanel.classList.remove('visible'); }
+
+btnOv.addEventListener('click', () => {
+  ovPanel.classList.contains('visible') ? hideOverview() : showOverview();
+});
+
+document.addEventListener('keydown', e => {
+  if (ovPanel.classList.contains('visible')) {
+    if (e.key === 'Escape') hideOverview();
+    return;
+  }
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goNext(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goPrev(); }
+  if (e.key === 'o' || e.key === 'O') showOverview();
+});
+
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) { dx < 0 ? goNext() : goPrev(); }
+});
+
+updateUI();
+</script>
+</body>
+</html>
