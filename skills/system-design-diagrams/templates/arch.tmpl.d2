@@ -1,0 +1,98 @@
+# pdi-style system-design block diagram — D2 template (tokenized palette).
+#
+# Palette tokens (BLUE_FILL, GREEN_STROKE, ...) are substituted per theme by
+# scripts/render-diagram.sh. Do NOT hardcode colors here — keep the tokens so
+# the same source renders both light and dark.
+#
+# Style contract (matches a polished Visio/PowerPoint block diagram):
+#   - Two color groups: BLUE = live request path, GREEN = capabilities / data.
+#   - Filled pastel boxes with bold labels and rounded corners.
+#   - Nested, labeled containers (bgroup / ggroup).
+#   - Datastores are cylinders (bstore / gstore).
+#   - Labeled orthogonal arrows; <-> for bidirectional.
+#   - Connect big blocks at CONTAINER borders (one edge in, one out) to keep
+#     layout compact and avoid long diagonal edges.
+#
+# Layout knobs that control aspect ratio (the hard part):
+#   - `direction: right` => landscape flow (good for 16:9 slides).
+#   - `grid-columns: N` on a container packs children into a fixed grid,
+#     ignoring internal edges for positioning. Use it to square up a wide band.
+#   - Prefer NO cross-subgroup edges: each green sub-group is an independent
+#     capability the loop calls. Fewer long edges = cleaner diagram.
+#
+# Replace the node/label content below with your own system. This example is a
+# ReAct agent (client -> guardrails -> loop -> model + capability pipeline).
+
+direction: right
+style.fill: transparent
+
+classes: {
+  blue:   { style: { fill: BLUE_FILL;  stroke: BLUE_STROKE;  font-color: BLUE_TEXT;  stroke-width: 2; border-radius: 8; bold: true } }
+  green:  { style: { fill: GREEN_FILL; stroke: GREEN_STROKE; font-color: GREEN_TEXT; stroke-width: 2; border-radius: 8; bold: true } }
+  bstore: { shape: cylinder; style: { fill: BLUE_FILL;  stroke: BLUE_STROKE;  font-color: BLUE_TEXT;  stroke-width: 2 } }
+  gstore: { shape: cylinder; style: { fill: GREEN_FILL; stroke: GREEN_STROKE; font-color: GREEN_TEXT; stroke-width: 2 } }
+  bgroup: { style: { fill: BGROUP_FILL; stroke: BLUE_STROKE;  font-color: BLUE_TEXT;  stroke-width: 2; border-radius: 14; bold: true } }
+  ggroup: { style: { fill: GGROUP_FILL; stroke: GREEN_STROKE; font-color: GREEN_TEXT; stroke-width: 2; border-radius: 12; bold: true } }
+}
+
+client: Agent client {
+  class: bgroup
+  repl: CLI REPL / API caller { class: blue }
+  guard: Input guardrails\nPII redaction · injection screen { class: blue }
+  repl -> guard: user turn { style: { stroke: BLUE_STROKE; font-color: BLUE_TEXT } }
+}
+
+loop: ReAct agent loop {
+  class: bgroup
+  reason: Reason { class: blue }
+  act: Act { class: blue }
+  observe: Observe { class: blue }
+  reason -> act: { style: { stroke: BLUE_STROKE } }
+  act -> observe: { style: { stroke: BLUE_STROKE } }
+  observe -> reason: next turn { style: { stroke: BLUE_STROKE; font-color: BLUE_TEXT } }
+}
+
+model: Model seam\nAnthropic · Mock { class: blue }
+
+pipe: Capabilities & data pipeline {
+  class: ggroup
+  grid-columns: 2
+  grid-gap: 30
+
+  act_grp: Actuation {
+    class: ggroup
+    tools: Tools\ntyped read / write { class: green }
+    hitl: HITL approval\nwrites only { class: green }
+    tools -> hitl: writes → approve { style: { stroke: GREEN_STROKE; font-color: GREEN_TEXT } }
+  }
+  ret_grp: Retrieval (RAG) {
+    class: ggroup
+    rag: RAG service\nretrieve · cite { class: green }
+    vstore: Vector store { class: gstore }
+    rag <-> vstore: embed / retrieve { style: { stroke: GREEN_STROKE; font-color: GREEN_TEXT } }
+  }
+  mem_grp: Memory & consolidation {
+    class: ggroup
+    mem: Memory service { class: green }
+    mstore: Short + long-term store { class: gstore }
+    sleep: Sleep cycle\nconsolidation { class: green }
+    ledger: CRDT ledger { class: gstore }
+    mem <-> mstore: read / write { style: { stroke: GREEN_STROKE; font-color: GREEN_TEXT } }
+    mem -> sleep: session end { style: { stroke: GREEN_STROKE; font-color: GREEN_TEXT } }
+    sleep <-> ledger: fold / append { style: { stroke: GREEN_STROKE; font-color: GREEN_TEXT } }
+  }
+  tel_grp: Telemetry & eval {
+    class: ggroup
+    obs: Observability { class: green }
+    tlog: Trace log\nJSONL { class: gstore }
+    eval: Eval harness\ngolden set + gate { class: green }
+    obs -> tlog: append { style: { stroke: GREEN_STROKE; font-color: GREEN_TEXT } }
+  }
+}
+
+# Border-level cross edges (keep these few and short):
+client.guard -> loop.reason: prompt { style: { stroke: BLUE_STROKE; font-color: BLUE_TEXT } }
+loop.reason <-> model: reason · tokens { style: { stroke: BLUE_STROKE; font-color: BLUE_TEXT } }
+loop.act -> pipe: act · call tool { style: { stroke: GREEN_STROKE; font-color: GREEN_TEXT } }
+pipe -> loop.observe: observation { style: { stroke: GREEN_STROKE; font-color: GREEN_TEXT } }
+pipe.tel_grp -> loop: trace & gate { style: { stroke: GREEN_STROKE; font-color: GREEN_TEXT; stroke-dash: 4 } }
