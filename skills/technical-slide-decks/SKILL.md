@@ -14,8 +14,17 @@ templates so you **never re-derive the CSS, navigation, or component styles**:
 
 | Theme | File | Look | Default |
 |-------|------|------|---------|
-| **signature** | `templates/deck-signature.html` | GitHub-dark (`#0d1117`), signature-green accent, JetBrains-Mono labels, multi-accent cards. Overview grid, prev/next buttons, touch swipe. | ✅ preferred |
-| **clawpilot** | `templates/deck-clawpilot.html` | Warm off-white / dark charcoal with a **light↔dark toggle** and crimson accent. Edge click-zones, `?scoutTheme=` + `?s=` params. | |
+| **signature** | `templates/deck-signature.html` | **Green** GitHub-dark (`#0d1117`, signature-green `#3fb950`), JetBrains-Mono labels, multi-accent cards. Overview grid, Prev/Overview/Next buttons, touch swipe. | ✅ preferred |
+| **clawpilot** | `templates/deck-clawpilot.html` | Warm off-white / dark charcoal with a **light↔dark toggle** and crimson accent. Same Prev/Overview/Next bar + overview grid, plus edge click-zones, `?scoutTheme=` + `?s=` params. | |
+
+Both templates share the **same navigation model**: a visible bottom
+**Prev / Overview / Next** button bar (with disabled edge states), an
+**overview grid** (`O` key or button — thumbnails with per-slide titles
+auto-derived from each slide's heading, current slide highlighted), a top-right
+theme/label control, a progress bar and an `n / total` counter.
+
+The **green look** (the GitHub-dark, green-accent style) *is* the `signature`
+template — use it whenever a green/dark developer aesthetic is wanted.
 
 Prefer **signature** unless the user asks for the light/toggle look — it's the
 one the owner likes best. Offer clawpilot when a light theme or an in-deck
@@ -41,11 +50,14 @@ theme toggle is wanted.
 Keep to the templates' structure so decks stay consistent and you don't rebuild
 the plumbing every time.
 
-## Slide count & the overview grid (signature)
+## Slide count & the overview grid (both templates)
 
-The signature deck auto-builds an **Overview** panel (press `O`) from each
-slide's `data-title`. Always set a short `data-title` on every slide. The
-counter and progress bar are driven by `slides.length` — no manual totals.
+Both decks auto-build an **Overview** panel (press `O`) and derive each
+thumbnail's title automatically: signature reads each slide's `data-title`;
+clawpilot reads each slide's `<h1>/<h2>` (falling back to `.kicker`). Give
+signature slides a short `data-title`; for clawpilot just write a clear
+heading. The counter and progress bar are driven by `slides.length` — no
+manual totals, so adding/removing a slide needs no other edits.
 
 ## Component vocabulary
 
@@ -79,11 +91,19 @@ counter and progress bar are driven by `slides.length` — no manual totals.
 
 ## Navigation model (already wired in both templates)
 
-- **signature:** `←/→` or `Space` to move, `O` toggles the overview grid, click
-  Prev/Next buttons, swipe on touch. Progress bar + `n / total` counter.
-- **clawpilot:** `←/→`, `Space`, `Home`/`End`; click the left/right edge zones;
-  `◐ theme` button toggles light/dark. Deep-link a slide with `?s=N`; force a
-  theme with `?scoutTheme=light|dark`.
+Both templates ship the **same visible navigation** — you don't build it:
+- **Bottom button bar:** `◀ Prev` · `☰ Overview` · `Next ▶`. Prev/Next auto-
+  disable at the deck ends (`btnPrev`/`btnNext` in `show()`).
+- **Overview grid:** press `O` (or the Overview button) for a thumbnail grid;
+  each thumb's title is auto-derived from the slide's `<h1>/<h2>` (falls back to
+  `.kicker`), the current slide is highlighted, click a thumb to jump. `Escape`
+  or `O` closes it.
+- **Keyboard:** `←/→`, `Space`, `PageUp/PageDown`, `Home`, `End`.
+- **Progress bar** + `n / total` **counter**, driven by `slides.length`.
+- **signature** also supports touch swipe.
+- **clawpilot** also has invisible left/right **edge click-zones**, a
+  `◐ Theme` **light/dark toggle**, and URL params: deep-link a slide with
+  `?s=N`, force a theme with `?scoutTheme=light|dark`.
 
 ## QA with headless Chrome (optional)
 

@@ -180,11 +180,46 @@ ul.clean li b { color: var(--cp-text); }
   font-size: .74rem; color: var(--cp-text-soft);
 }
 #themeBtn {
-  position: fixed; top: 1.1rem; right: 1.4rem;
+  position: fixed; top: 1.1rem; right: 1.4rem; z-index: 30;
   background: var(--cp-surface); color: var(--cp-text);
   border: 1px solid var(--cp-border); border-radius: 0.625rem;
-  padding: .35rem .7rem; font-size: .78rem; cursor: pointer;
+  padding: .4rem .8rem; font-size: .78rem; font-weight: 600; cursor: pointer;
+  transition: border-color .15s, color .15s;
 }
+#themeBtn:hover { border-color: var(--cp-accent); color: var(--cp-accent); }
+
+/* visible bottom nav bar */
+#nav {
+  position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+  display: flex; gap: .5rem; z-index: 30;
+}
+#nav button {
+  background: var(--cp-surface); border: 1px solid var(--cp-border);
+  color: var(--cp-text-muted); padding: .42rem .95rem; border-radius: .625rem;
+  cursor: pointer; font-size: .8rem; font-weight: 600;
+  transition: border-color .15s, color .15s, opacity .15s;
+}
+#nav button:hover:not(:disabled) { border-color: var(--cp-accent); color: var(--cp-text); }
+#nav button:disabled { opacity: .38; cursor: not-allowed; }
+
+/* overview grid */
+#overview {
+  display: none; position: fixed; inset: 0; background: var(--cp-bg);
+  z-index: 40; overflow-y: auto; padding: 4vh 4vw;
+}
+#overview.visible { display: block; }
+#overview h2 { color: var(--cp-accent); margin-bottom: 1.2rem; font-size: 1.3rem; font-family: Consolas, monospace; }
+#ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .8rem; }
+.ov-thumb {
+  background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 12px;
+  padding: .9rem 1rem; cursor: pointer; aspect-ratio: 16 / 10;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  transition: border-color .15s, transform .15s, background .15s;
+}
+.ov-thumb:hover { border-color: var(--cp-accent); transform: translateY(-2px); }
+.ov-thumb.cur { border-color: var(--cp-accent); background: var(--cp-accent-soft); }
+.ov-thumb .ov-num { font-family: Consolas, monospace; font-size: .7rem; color: var(--cp-text-soft); margin-bottom: .3rem; }
+.ov-thumb .ov-title { font-size: .82rem; color: var(--cp-text-muted); line-height: 1.3; }
 .nav-zone { position: fixed; top: 0; bottom: 0; width: 22%; cursor: pointer; z-index: 5; }
 .nav-zone.left { left: 0; } .nav-zone.right { right: 0; }
 .title-slide h1 span { color: var(--cp-accent); }
@@ -211,7 +246,7 @@ html[data-theme="dark"] .diagram .ddark { display: block; }
 </style>
 </head>
 <body>
-<button id="themeBtn">&#9680; theme</button>
+<button id="themeBtn">&#9680; Theme</button>
 <div class="nav-zone left" onclick="prev()"></div>
 <div class="nav-zone right" onclick="next()"></div>
 
@@ -295,27 +330,67 @@ npm run dev   <span class="c"># same code, real backend</span></pre>
 </div>
 <div id="bar"><div></div></div>
 <div id="hud"><span id="counter">1 / 5</span></div>
-<div id="hint">&#9664; &#9654; or <span class="kbd">Space</span> to navigate &middot; click edges</div>
+<div id="hint">&#9664; &#9654; / <span class="kbd">Space</span> navigate &middot; <span class="kbd">O</span> overview &middot; click edges</div>
+
+<div id="nav">
+  <button id="btnPrev" onclick="prev()">&#9664; Prev</button>
+  <button id="btnOv" onclick="toggleOverview()">&#9776; Overview</button>
+  <button id="btnNext" onclick="next()">Next &#9654;</button>
+</div>
+<div id="overview"><h2>// Slide overview</h2><div id="ov-grid"></div></div>
 <script>
   const slides = Array.from(document.querySelectorAll(".slide"));
   let i = 0;
   const bar = document.querySelector("#bar > div");
   const counter = document.getElementById("counter");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const overview = document.getElementById("overview");
+  const ovGrid = document.getElementById("ov-grid");
+
+  // Derive a short title for each slide (heading, else kicker) for the overview.
+  function slideTitle(s) {
+    const h = s.querySelector("h1, h2");
+    const k = s.querySelector(".kicker");
+    return (h ? h.textContent.trim() : "") || (k ? k.textContent.trim() : "Slide");
+  }
+  slides.forEach((s, idx) => {
+    const d = document.createElement("div");
+    d.className = "ov-thumb";
+    d.innerHTML = '<div class="ov-num">' + String(idx + 1).padStart(2, "0") +
+      '</div><div class="ov-title">' + slideTitle(s) + "</div>";
+    d.addEventListener("click", () => { show(idx); hideOverview(); });
+    ovGrid.appendChild(d);
+  });
+  const thumbs = Array.from(ovGrid.children);
+
   function show(n) {
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, idx) => s.classList.toggle("active", idx === i));
     bar.style.width = ((i + 1) / slides.length) * 100 + "%";
     counter.textContent = (i + 1) + " / " + slides.length;
+    btnPrev.disabled = i === 0;
+    btnNext.disabled = i === slides.length - 1;
+    thumbs.forEach((t, idx) => t.classList.toggle("cur", idx === i));
   }
   function next() { show(i + 1); }
   function prev() { show(i - 1); }
-  window.next = next; window.prev = prev;
+  function showOverview() { overview.classList.add("visible"); }
+  function hideOverview() { overview.classList.remove("visible"); }
+  function toggleOverview() { overview.classList.toggle("visible"); }
+  window.next = next; window.prev = prev; window.toggleOverview = toggleOverview;
+
   const startParam = parseInt(new URLSearchParams(location.search).get("s") || "1", 10);
   document.addEventListener("keydown", (e) => {
+    if (overview.classList.contains("visible")) {
+      if (["Escape", "o", "O"].includes(e.key)) hideOverview();
+      return;
+    }
     if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); next(); }
     else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); prev(); }
     else if (e.key === "Home") show(0);
     else if (e.key === "End") show(slides.length - 1);
+    else if (e.key === "o" || e.key === "O") showOverview();
   });
   document.getElementById("themeBtn").addEventListener("click", () => {
     const cur = document.documentElement.getAttribute("data-theme");
