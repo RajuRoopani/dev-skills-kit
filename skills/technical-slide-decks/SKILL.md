@@ -1,6 +1,6 @@
 ---
 name: technical-slide-decks
-description: Use when asked to build, generate, or edit an engineer-facing HTML slide deck / technical explainer / architecture deep-dive presentation as a single self-contained .html file (keyboard-navigable, no build step). Two ready themes — "signature" (GitHub-dark, signature-green, the default/preferred) and "clawpilot" (warm light + dark toggle). Reuse the templates verbatim; do not re-derive the CSS or nav each time.
+description: Use when asked to build, generate, or edit an engineer-facing HTML slide deck / technical explainer / architecture deep-dive presentation as a single self-contained .html file (keyboard-navigable, no build step). Three ready themes — "signature" (GitHub-dark, signature-green, the default/preferred), "clawpilot" (warm light + dark toggle, crimson accent) and "green" (same warm toggle but green accent). Reuse the templates verbatim; do not re-derive the CSS or nav each time.
 ---
 
 # Technical slide decks (single-file HTML)
@@ -16,6 +16,7 @@ templates so you **never re-derive the CSS, navigation, or component styles**:
 |-------|------|------|---------|
 | **signature** | `templates/deck-signature.html` | **Green** GitHub-dark (`#0d1117`, signature-green `#3fb950`), JetBrains-Mono labels, multi-accent cards. Overview grid, Prev/Overview/Next buttons, touch swipe. | ✅ preferred |
 | **clawpilot** | `templates/deck-clawpilot.html` | Warm off-white / dark charcoal with a **light↔dark toggle** and crimson accent. Same Prev/Overview/Next bar + overview grid, plus edge click-zones, `?scoutTheme=` + `?s=` params. | |
+| **green** | `templates/deck-clawpilot-green.html` | Same warm **light↔dark toggle** layout as clawpilot, but with a **green accent** (GitHub green `#1a7f37` light / signature-green `#3fb950` dark). Use for a green look that still has a light mode. | |
 
 Both templates share the **same navigation model**: a visible bottom
 **Prev / Overview / Next** button bar (with disabled edge states), an
@@ -23,18 +24,21 @@ Both templates share the **same navigation model**: a visible bottom
 auto-derived from each slide's heading, current slide highlighted), a top-right
 theme/label control, a progress bar and an `n / total` counter.
 
-The **green look** (the GitHub-dark, green-accent style) *is* the `signature`
-template — use it whenever a green/dark developer aesthetic is wanted.
+The **green look** comes in two flavors: the GitHub-dark, green-accent
+`signature` template (dark only), and the `green` template — the warm clawpilot
+layout with a **light↔dark toggle** but green accents. Pick `signature` for a
+pure dark developer aesthetic; pick `green` when a green accent *and* a light
+mode / toggle are both wanted.
 
 Prefer **signature** unless the user asks for the light/toggle look — it's the
-one the owner likes best. Offer clawpilot when a light theme or an in-deck
-theme toggle is wanted.
+one the owner likes best. Offer **clawpilot** (crimson) or **green** (green
+accent) when a light theme or an in-deck theme toggle is wanted.
 
 ## How to build a deck (do NOT re-instruct yourself)
 
 1. **Copy the template** — don't hand-write the shell:
    ```bash
-   bash scripts/new-deck.sh path/to/my-deck.html signature   # or: clawpilot
+   bash scripts/new-deck.sh path/to/my-deck.html signature   # or: clawpilot | green
    ```
    (or copy the template file directly).
 2. **Edit only three things:** the `<title>`, and the **slide blocks**; leave

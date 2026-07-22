@@ -17,7 +17,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 case "$THEME" in
   signature|sig|dark)      SRC="$HERE/templates/deck-signature.html" ;;
   clawpilot|claw|light)    SRC="$HERE/templates/deck-clawpilot.html" ;;
-  *) echo "Unknown theme '$THEME' (use: signature | clawpilot)" >&2; exit 1 ;;
+  green|clawpilot-green)   SRC="$HERE/templates/deck-clawpilot-green.html" ;;
+  *) echo "Unknown theme '$THEME' (use: signature | clawpilot | green)" >&2; exit 1 ;;
 esac
 
 [ -f "$SRC" ] || { echo "template not found: $SRC" >&2; exit 1; }

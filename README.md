@@ -38,7 +38,7 @@ CLAUDE_DIR=~/somewhere/.claude ./install.sh
 | `skills/pptx/` | [anthropics/skills](https://github.com/anthropics/skills) | **Presentation skill** — build/edit real PowerPoint `.pptx` decks |
 | `skills/rich-html-reports/` | mine | Rich standalone HTML reports (ADRs, RCAs, dashboards) |
 | `skills/system-design-diagrams/` | mine | Polished Visio/PowerPoint-style **block diagrams** via D2 (pastel blue/green groups, cylinder stores, light+dark, deck-inlining) |
-| `skills/technical-slide-decks/` | mine | Single-file **HTML slide decks** (keyboard-nav, no build) in two themes: `signature` (GitHub-dark/green) and `clawpilot` (warm light↔dark toggle) |
+| `skills/technical-slide-decks/` | mine | Single-file **HTML slide decks** (keyboard-nav, no build) in three themes: `signature` (GitHub-dark/green), `clawpilot` (warm light↔dark toggle, crimson) and `green` (warm light↔dark toggle, green accent) |
 | `doctrine/hoai/` | mine | Interview/build doctrine: 22 skills, 13 agents, rules, `interview-kit/`, `PLAYBOOK.md` |
 
 Heavy/generated content (`.git`, `node_modules`, `assets`, `docs`, `tests`) was stripped

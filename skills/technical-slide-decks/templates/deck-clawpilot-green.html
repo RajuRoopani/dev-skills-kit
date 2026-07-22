@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TITLE — Technical Explainer</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #1a7f37;
+  --cp-accent-hover: #116329;
+  --cp-accent-soft: rgba(31, 136, 61, 0.10);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(31, 136, 61, 0.14);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #3fb950;
+  --cp-accent-hover: #56d364;
+  --cp-accent-soft: rgba(63, 185, 80, 0.16);
+  --cp-accent-fg: #0d1117;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(63, 185, 80, 0.14);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  overflow: hidden;
+}
+code, pre, .mono { font-family: Consolas, "Courier New", Courier, monospace; }
+
+#deck { height: 100vh; width: 100vw; position: relative; }
+
+.slide {
+  position: absolute; inset: 0;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5.5vh 7vw 9vh;
+  max-width: 1180px; margin: 0 auto;
+  animation: fade .35s ease;
+}
+.slide.active { display: flex; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.kicker {
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--cp-accent);
+  margin-bottom: 1rem;
+}
+h1 { font-size: 3.1rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.5px; }
+h2 { font-size: 2.15rem; font-weight: 700; line-height: 1.12; margin-bottom: 1.4rem; letter-spacing: -0.3px; }
+.lead { font-size: 1.25rem; color: var(--cp-text-muted); margin-top: 1.2rem; max-width: 46ch; line-height: 1.5; }
+p { line-height: 1.55; }
+
+.grid { display: grid; gap: 1rem; }
+.grid.two { grid-template-columns: 1fr 1fr; }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
+
+.card {
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: 16px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 0 2px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+}
+.card h3 { font-size: 1.02rem; margin-bottom: .4rem; display: flex; align-items: center; gap: .5rem; }
+.card p { font-size: .92rem; color: var(--cp-text-muted); }
+.tag {
+  display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .05em;
+  padding: .12rem .5rem; border-radius: 999px; text-transform: uppercase;
+  background: var(--cp-accent-soft); color: var(--cp-accent);
+}
+.tag.read { background: var(--cp-accent-soft); color: var(--cp-accent); }
+.tag.write { background: var(--cp-highlight); color: var(--cp-accent-hover); }
+
+.badge {
+  width: 1.7rem; height: 1.7rem; border-radius: 8px; flex: none;
+  display: grid; place-items: center; font-weight: 700; font-size: .9rem;
+  background: var(--cp-accent); color: var(--cp-accent-fg);
+}
+
+pre {
+  background: var(--cp-surface-soft);
+  border: 1px solid var(--cp-border);
+  border-radius: 12px;
+  padding: 1.1rem 1.25rem;
+  font-size: .86rem; line-height: 1.5;
+  overflow: auto;
+  color: var(--cp-text);
+}
+pre .c { color: var(--cp-text-muted); }
+pre .k { color: var(--cp-accent); font-weight: 600; }
+pre .s { color: var(--cp-text-soft); }
+
+.flow { display: flex; align-items: stretch; gap: .6rem; flex-wrap: wrap; }
+.flow .step {
+  flex: 1 1 0; min-width: 130px;
+  background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 14px;
+  padding: 1rem; text-align: center;
+}
+.flow .step .n { font-size: .68rem; font-weight: 700; color: var(--cp-accent); letter-spacing: .08em; }
+.flow .step .t { font-weight: 700; margin: .3rem 0; }
+.flow .step .d { font-size: .82rem; color: var(--cp-text-muted); }
+.arrow { align-self: center; color: var(--cp-border-strong); font-size: 1.2rem; }
+
+ul.clean { list-style: none; display: grid; gap: .6rem; }
+ul.clean li { position: relative; padding-left: 1.4rem; line-height: 1.5; color: var(--cp-text); font-size: .98rem; }
+ul.clean li::before { content: "▸"; position: absolute; left: 0; color: var(--cp-accent); font-weight: 700; }
+ul.clean li b { color: var(--cp-text); }
+
+.split { display: grid; grid-template-columns: 1.05fr .95fr; gap: 2rem; align-items: center; }
+.muted { color: var(--cp-text-muted); }
+.file { font-family: Consolas, monospace; font-size: .82rem; color: var(--cp-accent); }
+
+/* footer / nav */
+#bar {
+  position: fixed; left: 0; right: 0; bottom: 0; height: 5px;
+  background: transparent;
+}
+#bar > div { height: 100%; background: var(--cp-accent); width: 0; transition: width .35s ease; }
+#hud {
+  position: fixed; bottom: 1.1rem; right: 1.4rem;
+  font-size: .78rem; color: var(--cp-text-soft);
+  display: flex; align-items: center; gap: .8rem;
+}
+#hud .dot { color: var(--cp-border-strong); }
+#hint {
+  position: fixed; bottom: 1.1rem; left: 1.4rem;
+  font-size: .74rem; color: var(--cp-text-soft);
+}
+#themeBtn {
+  position: fixed; top: 1.1rem; right: 1.4rem; z-index: 30;
+  background: var(--cp-surface); color: var(--cp-text);
+  border: 1px solid var(--cp-border); border-radius: 0.625rem;
+  padding: .4rem .8rem; font-size: .78rem; font-weight: 600; cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+#themeBtn:hover { border-color: var(--cp-accent); color: var(--cp-accent); }
+
+/* visible bottom nav bar */
+#nav {
+  position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+  display: flex; gap: .5rem; z-index: 30;
+}
+#nav button {
+  background: var(--cp-surface); border: 1px solid var(--cp-border);
+  color: var(--cp-text-muted); padding: .42rem .95rem; border-radius: .625rem;
+  cursor: pointer; font-size: .8rem; font-weight: 600;
+  transition: border-color .15s, color .15s, opacity .15s;
+}
+#nav button:hover:not(:disabled) { border-color: var(--cp-accent); color: var(--cp-text); }
+#nav button:disabled { opacity: .38; cursor: not-allowed; }
+
+/* overview grid */
+#overview {
+  display: none; position: fixed; inset: 0; background: var(--cp-bg);
+  z-index: 40; overflow-y: auto; padding: 4vh 4vw;
+}
+#overview.visible { display: block; }
+#overview h2 { color: var(--cp-accent); margin-bottom: 1.2rem; font-size: 1.3rem; font-family: Consolas, monospace; }
+#ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .8rem; }
+.ov-thumb {
+  background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 12px;
+  padding: .9rem 1rem; cursor: pointer; aspect-ratio: 16 / 10;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  transition: border-color .15s, transform .15s, background .15s;
+}
+.ov-thumb:hover { border-color: var(--cp-accent); transform: translateY(-2px); }
+.ov-thumb.cur { border-color: var(--cp-accent); background: var(--cp-accent-soft); }
+.ov-thumb .ov-num { font-family: Consolas, monospace; font-size: .7rem; color: var(--cp-text-soft); margin-bottom: .3rem; }
+.ov-thumb .ov-title { font-size: .82rem; color: var(--cp-text-muted); line-height: 1.3; }
+.nav-zone { position: fixed; top: 0; bottom: 0; width: 22%; cursor: pointer; z-index: 5; }
+.nav-zone.left { left: 0; } .nav-zone.right { right: 0; }
+.title-slide h1 span { color: var(--cp-accent); }
+.arch { display: flex; flex-direction: column; gap: .45rem; width: 100%; max-width: 64rem; }
+.arch .band { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; }
+.arch .blk { background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 10px; padding: .5rem .75rem; font-size: .82rem; line-height: 1.25; box-shadow: 0 0 2px rgba(0,0,0,.10), 0 1px 2px rgba(0,0,0,.10); }
+.arch .blk b { display: block; font-size: .7rem; letter-spacing: .05em; text-transform: uppercase; color: var(--cp-accent); margin-bottom: .1rem; }
+.arch .blk small { color: var(--cp-text-muted); font-size: .74rem; font-family: Consolas, monospace; }
+.arch .grow { flex: 1; min-width: 12rem; }
+.arch .core { border: 1.5px solid var(--cp-accent); background: var(--cp-accent-soft); border-radius: 12px; padding: .6rem .7rem; width: 100%; }
+.arch .core .core-hd { font-weight: 700; color: var(--cp-accent); font-size: .76rem; letter-spacing: .05em; text-transform: uppercase; margin-bottom: .45rem; text-align: center; }
+.arch .core .row { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; }
+.arch .cap { text-align: center; color: var(--cp-border-strong); font-size: .8rem; letter-spacing: .05em; }
+.pill-row { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.8rem; }
+.pill { border: 1px solid var(--cp-border-strong); border-radius: 999px; padding: .4rem .9rem; font-size: .82rem; font-weight: 600; }
+.kbd { font-family: Consolas, monospace; background: var(--cp-surface-soft); border: 1px solid var(--cp-border); border-radius: 6px; padding: .05rem .35rem; font-size: .78rem; }
+
+.diagram { width: 100%; display: flex; justify-content: center; }
+.diagram .dwrap { width: 100%; max-width: 66rem; }
+.diagram svg { width: 100%; height: auto; max-height: 62vh; display: block; margin: 0 auto; }
+.diagram .ddark { display: none; }
+html[data-theme="dark"] .diagram .dlight { display: none; }
+html[data-theme="dark"] .diagram .ddark { display: block; }
+</style>
+</head>
+<body>
+<button id="themeBtn">&#9680; Theme</button>
+<div class="nav-zone left" onclick="prev()"></div>
+<div class="nav-zone right" onclick="next()"></div>
+
+<div id="deck">
+
+  <!-- 1 · TITLE -->
+  <section class="slide active title-slide">
+    <div class="kicker">Technical explainer · subtitle</div>
+    <h1>The <span>Headline</span></h1>
+    <p class="lead">One-sentence thesis: what this is and the core mechanism, phrased as <b>a → b → c</b>. Keep under ~35 words.</p>
+    <div class="pill-row">
+      <span class="pill">Concept A</span>
+      <span class="pill">Concept B</span>
+      <span class="pill">Concept C</span>
+      <span class="pill">Concept D</span>
+    </div>
+    <p class="muted" style="margin-top:2rem;font-size:.9rem">Companion note or running example — <span class="file">path/reference</span>.</p>
+  </section>
+
+  <!-- 2 · TWO-COLUMN CARDS -->
+  <section class="slide">
+    <div class="kicker">Overview</div>
+    <h2>Four ideas, one screen</h2>
+    <div class="grid two">
+      <div class="card"><h3><span class="badge">1</span> First idea</h3><p>Two lines of explanation. Reference code as <span class="file">src/file.ts</span>.</p></div>
+      <div class="card"><h3><span class="badge">2</span> Second idea</h3><p>Cards are warm surfaces with a soft border and subtle shadow.</p></div>
+      <div class="card"><h3><span class="badge">3</span> Third idea</h3><p>Use <span class="tag read">read</span> / <span class="tag write">write</span> tags for capability labels.</p></div>
+      <div class="card"><h3><span class="badge">4</span> Fourth idea</h3><p>End each card on the consequence, not just the mechanism.</p></div>
+    </div>
+  </section>
+
+  <!-- 3 · SPLIT: LIST + CODE -->
+  <section class="slide">
+    <div class="kicker">How it works</div>
+    <h2>Prose on the left, code on the right</h2>
+    <div class="split">
+      <div>
+        <ul class="clean">
+          <li>The loop only sees a <span class="mono">TypedInterface</span>.</li>
+          <li><b>Condition present</b> → real path taken.</li>
+          <li><b>Otherwise</b> → deterministic fallback runs at zero cost.</li>
+          <li>One env var flips rehearsal into production.</li>
+        </ul>
+        <p class="muted" style="margin-top:1rem;font-size:.85rem"><span class="file">src/module/{index,impl}.ts</span></p>
+      </div>
+<pre><span class="c"># offline rehearsal</span>
+npm run dev
+
+<span class="c"># go live</span>
+echo <span class="s">"API_KEY=sk-…"</span> &gt; .env
+npm run dev   <span class="c"># same code, real backend</span></pre>
+    </div>
+  </section>
+
+  <!-- 4 · FLOW STEPS -->
+  <section class="slide">
+    <div class="kicker">Pipeline</div>
+    <h2>A three-step flow</h2>
+    <div class="flow">
+      <div class="step"><div class="n">STEP 1</div><div class="t">Reason</div><div class="d">Plan the next action from context.</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">STEP 2</div><div class="t">Act</div><div class="d">Call a typed tool with validated args.</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">STEP 3</div><div class="t">Observe</div><div class="d">Feed the result back and repeat.</div></div>
+    </div>
+    <p class="lead" style="max-width:64ch;margin-top:1.6rem">Bounded loop · typed tools · grounding · guardrails · evals. That's the difference between a demo and a system you can run.</p>
+  </section>
+
+  <!-- 5 · CLOSING (three-up) -->
+  <section class="slide">
+    <div class="kicker">At scale</div>
+    <h2>What I'd change next</h2>
+    <div class="grid three">
+      <div class="card"><h3>Retrieval</h3><p>Real embeddings + vector DB; rerankers; recall@k evals.</p></div>
+      <div class="card"><h3>Safety</h3><p>Classifier over regex; DLP-grade PII; output policy filters.</p></div>
+      <div class="card"><h3>Observability</h3><p>OpenTelemetry traces; success-rate, p95, $/task dashboards.</p></div>
+    </div>
+    <p class="lead" style="max-width:64ch;margin-top:1.6rem">Close on the one sentence you want them to repeat back.</p>
+  </section>
+
+</div>
+<div id="bar"><div></div></div>
+<div id="hud"><span id="counter">1 / 5</span></div>
+<div id="hint">&#9664; &#9654; / <span class="kbd">Space</span> navigate &middot; <span class="kbd">O</span> overview &middot; click edges</div>
+
+<div id="nav">
+  <button id="btnPrev" onclick="prev()">&#9664; Prev</button>
+  <button id="btnOv" onclick="toggleOverview()">&#9776; Overview</button>
+  <button id="btnNext" onclick="next()">Next &#9654;</button>
+</div>
+<div id="overview"><h2>// Slide overview</h2><div id="ov-grid"></div></div>
+<script>
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  let i = 0;
+  const bar = document.querySelector("#bar > div");
+  const counter = document.getElementById("counter");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const overview = document.getElementById("overview");
+  const ovGrid = document.getElementById("ov-grid");
+
+  // Derive a short title for each slide (heading, else kicker) for the overview.
+  function slideTitle(s) {
+    const h = s.querySelector("h1, h2");
+    const k = s.querySelector(".kicker");
+    return (h ? h.textContent.trim() : "") || (k ? k.textContent.trim() : "Slide");
+  }
+  slides.forEach((s, idx) => {
+    const d = document.createElement("div");
+    d.className = "ov-thumb";
+    d.innerHTML = '<div class="ov-num">' + String(idx + 1).padStart(2, "0") +
+      '</div><div class="ov-title">' + slideTitle(s) + "</div>";
+    d.addEventListener("click", () => { show(idx); hideOverview(); });
+    ovGrid.appendChild(d);
+  });
+  const thumbs = Array.from(ovGrid.children);
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, idx) => s.classList.toggle("active", idx === i));
+    bar.style.width = ((i + 1) / slides.length) * 100 + "%";
+    counter.textContent = (i + 1) + " / " + slides.length;
+    btnPrev.disabled = i === 0;
+    btnNext.disabled = i === slides.length - 1;
+    thumbs.forEach((t, idx) => t.classList.toggle("cur", idx === i));
+  }
+  function next() { show(i + 1); }
+  function prev() { show(i - 1); }
+  function showOverview() { overview.classList.add("visible"); }
+  function hideOverview() { overview.classList.remove("visible"); }
+  function toggleOverview() { overview.classList.toggle("visible"); }
+  window.next = next; window.prev = prev; window.toggleOverview = toggleOverview;
+
+  const startParam = parseInt(new URLSearchParams(location.search).get("s") || "1", 10);
+  document.addEventListener("keydown", (e) => {
+    if (overview.classList.contains("visible")) {
+      if (["Escape", "o", "O"].includes(e.key)) hideOverview();
+      return;
+    }
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); next(); }
+    else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+    else if (e.key === "o" || e.key === "O") showOverview();
+  });
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+  });
+  show(Number.isFinite(startParam) ? startParam - 1 : 0);
+</script>
+</body>
+</html>
